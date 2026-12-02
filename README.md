@@ -175,6 +175,32 @@ The action needs no `permissions:` grant of its own: it talks to ArtefactFlow, n
 
 A Linux runner (this is a container action) and an ArtefactFlow service account.
 
+## Pinning a version
+
+`@v1` follows the newest `1.x` release: you get fixes without changing your workflow, but you also run whatever `v1` points at on your next run. To run exactly the code you reviewed, pin the action to a full commit SHA, and keep the version as a comment:
+
+```yaml
+- uses: artefactflow/publish-sbomversion-action@4333f3413cf63e80624a14c95c35c264c00a09d0 # v1.0.2
+```
+
+Take the SHA of a release from its tag: `git ls-remote https://github.com/artefactflow/publish-sbomversion-action refs/tags/v1.0.2`, or the commit shown on the release page.
+
+A pinned SHA cannot be moved: not by us, and not by anyone who might gain access to this repository. The container image is pinned too: each release's `action.yml` names one exact image version, so the SHA fixes both the code and the image it runs.
+
+To keep pinned SHAs up to date, let Dependabot propose updates. It updates the SHA and the version comment together:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+The examples in this README use `@v1` for readability.
+
 ## Troubleshooting
 
 | What you see | What it usually means |
